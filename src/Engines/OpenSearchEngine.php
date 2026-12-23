@@ -49,13 +49,23 @@ class OpenSearchEngine extends Engine implements UpdatesIndexSettings
         }
 
         $objects = $models->map(static function ($model): array {
+            /** @var array<string, mixed> $searchableData */
             $searchableData = $model->toSearchableArray();
             if (empty($searchableData)) {
                 return [];
             }
 
-            return array_merge($searchableData, $model->scoutMetadata(), [
-                $model->getScoutKeyName() => $model->getScoutKey(),
+            /** @var array<string, mixed> $scoutMetadata */
+            $scoutMetadata = $model->scoutMetadata();
+
+            /** @var string $scoutKeyName */
+            $scoutKeyName = $model->getScoutKeyName();
+
+            /** @var int|string $scoutKey */
+            $scoutKey = $model->getScoutKey();
+
+            return array_merge($searchableData, $scoutMetadata, [
+                $scoutKeyName => $scoutKey,
             ]);
         })
             ->filter()
